@@ -32,6 +32,7 @@ src/
   app/             # Rutas de Next.js. Único sitio que une núcleo y módulos (app/session.ts)
   core/            # Núcleo: empresas, usuarios, permisos, facturación, expediente del empleado
     api/           # API pública del núcleo: lo único que pueden importar los módulos
+    auth/          # Interfaz de inicio de sesión (AuthService) y modo demo
     registry/      # Registro de módulos (tipos y activación por empresa)
     data/          # Capa de datos: interfaces (ports.ts) y adaptadores (Supabase, memoria)
   modules/
@@ -52,7 +53,7 @@ Reglas:
 - Cada módulo se activa o desactiva por empresa (tabla `company_modules`). Si está desactivado, sus rutas y menús no aparecen y nada más falla.
 - El expediente del empleado pertenece al núcleo. Los módulos lo leen; no lo duplican.
 - **Proveedor de datos intercambiable:** solo `src/core/data/` importa Supabase. El resto usa las interfaces de `ports.ts`. Cambiar de proveedor = escribir otro adaptador, sin tocar módulos.
-- **Sin dependencia del proveedor:** usar solo Postgres estándar. Lo único propio de Supabase es `auth.uid()`, encapsulado en `app.current_user_id()`. No usar Edge Functions, Realtime ni otras funciones exclusivas sin aprobarlo. El login también va detrás de una interfaz del núcleo.
+- **Sin dependencia del proveedor:** usar solo Postgres estándar. Lo único propio de Supabase es `auth.uid()`, encapsulado en `app.current_user_id()`. No usar Edge Functions, Realtime ni otras funciones exclusivas sin aprobarlo. El login también va detrás de una interfaz del núcleo (`src/core/auth/ports.ts`); `src/proxy.ts` exige sesión salvo en modo demostración (sin variables de Supabase).
 - Las migraciones SQL van en `supabase/migrations/`; `tests/migrations.test.ts` exige RLS en cada tabla.
 - `tests/architecture.test.ts` comprueba estas reglas; si falla, se corrige el código, nunca el test.
 
