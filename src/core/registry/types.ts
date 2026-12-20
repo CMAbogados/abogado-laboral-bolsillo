@@ -9,6 +9,10 @@ export type ModuleRoute = {
   path: string;
   /** Texto del menú, en español */
   label: string;
+  /** Texto corto para la barra inferior del móvil */
+  shortLabel?: string;
+  /** Icono del menú (nombre de src/shared/ui/icons) */
+  icon?: string;
 };
 
 export type ModuleManifest = {

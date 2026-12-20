@@ -7,6 +7,6 @@ export const semaforoModule: ModuleManifest = {
   version: "0.1.0",
   phase: 1,
   permissions: ["company:read"],
-  routes: [{ path: "/semaforo", label: "Semáforo" }],
+  routes: [{ path: "/semaforo", label: "Cumplimiento", shortLabel: "Cumplimiento", icon: "check" }],
   events: { emits: [], listens: [] },
 };

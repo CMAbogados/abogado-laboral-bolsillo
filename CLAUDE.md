@@ -75,5 +75,6 @@ Reglas:
 - Cambios pequeños, en ramas, con pull request. Nunca directamente en `main`.
 - Cada funcionalidad nueva lleva tests.
 - Antes de terminar: `npm run lint`, `npm run typecheck`, `npm test`.
+- Todo cambio visual se revisa con capturas en móvil (390 px) y ordenador (1280 px): alineación, espaciado y textos cortados. Paleta: azul marino #203447, crema #EAE0CF, tipografía Inter.
 - El fundador no es programador: explicar los cambios en lenguaje sencillo en el pull request.
 - Si una decisión cambia la arquitectura, actualizar este archivo.
