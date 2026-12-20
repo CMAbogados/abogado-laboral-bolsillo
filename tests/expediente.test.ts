@@ -69,3 +69,17 @@ describe("carta", () => {
     expect(t).toContain("[fecha limite]");
   });
 });
+
+describe("detectarIndicios", () => {
+  it("encuentra indicios en un correo, sin tildes ni mayúsculas", async () => {
+    const { detectarIndicios } = await import("@/modules/extincion/logic/expediente");
+    const ids = detectarIndicios("Hola, os recuerdo que presenté una RECLAMACIÓN por las horas extra y que tengo pedida la adaptación del puesto por la mutua.").map((i) => i.id);
+    expect(ids).toEqual(expect.arrayContaining(["reclamacion", "adaptacion"]));
+    expect(ids).not.toContain("embarazo");
+    expect(detectarIndicios("Presenté una RECLAMACIÓN")[0].palabra).toBe("RECLAMACIÓN");
+  });
+  it("no encuentra nada en un texto neutro", async () => {
+    const { detectarIndicios } = await import("@/modules/extincion/logic/expediente");
+    expect(detectarIndicios("Llegó tarde tres días seguidos sin avisar.")).toEqual([]);
+  });
+});

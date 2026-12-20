@@ -17,7 +17,7 @@ export const demoObligations: { name: string; light: Light; status: string }[] =
 export type DemoEmployee = {
   id: string;
   /** Datos del expediente que se cargan en la plantilla de demostración. */
-  core: { jobTitle: string; department: string; startDate: string; probationInDays?: number; status: "active" | "sick_leave" };
+  core: { jobTitle: string; department: string; startDate: string; probationInDays?: number; status: "active" | "sick_leave"; representative?: boolean };
   name: string;
   initials: string;
   role: string;
@@ -51,7 +51,7 @@ export const demoEmployees: DemoEmployee[] = [
   },
   {
     id: "juan-perez",
-    core: { jobTitle: "Mecánico", department: "Taller", startDate: "2019-03-11", status: "sick_leave" },
+    core: { jobTitle: "Mecánico", department: "Taller", startDate: "2019-03-11", status: "sick_leave", representative: true },
     name: "Juan Pérez",
     initials: "JP",
     role: "Mecánico · Taller",
@@ -88,5 +88,6 @@ export function demoEmployeeSeed(today = new Date()) {
     startDate: e.core.startDate,
     probationEnd: e.core.probationInDays === undefined ? null : plus(e.core.probationInDays),
     status: e.core.status,
+    workerRepresentative: e.core.representative ?? false,
   }));
 }

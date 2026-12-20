@@ -2,7 +2,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Employee, EmployeesStore } from "../ports";
 
 const COLUMNS =
-  "id, company_id, full_name, job_title, department, contract_type, collective_agreement, start_date, probation_end, status";
+  "id, company_id, full_name, job_title, department, contract_type, collective_agreement, start_date, probation_end, status, worker_representative";
 
 type Row = Record<string, unknown>;
 
@@ -19,6 +19,7 @@ function toEmployee(r: Row): Employee {
     startDate: s("start_date"),
     probationEnd: s("probation_end"),
     status: r.status as Employee["status"],
+    workerRepresentative: r.worker_representative === true,
   };
 }
 
@@ -51,6 +52,7 @@ export function createSupabaseEmployeesStore(db: SupabaseClient): EmployeesStore
           start_date: e.startDate,
           probation_end: e.probationEnd,
           status: e.status ?? "active",
+          worker_representative: e.workerRepresentative ?? false,
         })
         .select("id")
         .single();

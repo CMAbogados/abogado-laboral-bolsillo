@@ -67,13 +67,15 @@ export type Respuesta = "si" | "no" | "nose";
 
 /** Situaciones que pueden hacer que un despido se declare nulo (readmisión obligatoria). */
 export const PREGUNTAS_NULIDAD = [
+  { id: "representante", texto: "¿Es representante de los trabajadores, delegado sindical, candidato o está afiliado a un sindicato?" },
+  { id: "reclamacion", texto: "¿Ha reclamado algo a la empresa recientemente (por escrito, ante Inspección o en el juzgado)?" },
+  { id: "derechos", texto: "¿Puede parecer que se le despide por ejercer un derecho (quejarse, opinar, hacer huelga, declarar como testigo…)?" },
   { id: "embarazo", texto: "¿Está embarazada, o ha tenido un hijo, adoptado o acogido en los últimos 12 meses?" },
   { id: "conciliacion", texto: "¿Ha pedido o disfruta de reducción de jornada, adaptación de horario, excedencia o permisos por cuidado de familiares?" },
   { id: "baja", texto: "¿Está de baja médica o ha tenido bajas recientes?" },
-  { id: "reclamacion", texto: "¿Ha reclamado algo a la empresa recientemente (por escrito, ante Inspección o en el juzgado)?" },
-  { id: "representante", texto: "¿Es representante de los trabajadores, delegado sindical, candidato o está afiliado a un sindicato?" },
+  { id: "discapacidad", texto: "¿Ha comunicado alguna discapacidad o enfermedad?" },
+  { id: "adaptacion", texto: "¿Tiene o ha pedido alguna adaptación de su puesto de trabajo?" },
   { id: "acoso", texto: "¿Ha denunciado acoso o discriminación, o ha participado como testigo?" },
-  { id: "discapacidad", texto: "¿Tiene alguna discapacidad o enfermedad conocida por la empresa?" },
   { id: "violencia", texto: "¿Es víctima de violencia de género o sexual?" },
 ] as const;
 
@@ -83,6 +85,33 @@ export function riesgoNulidad(respuestas: Partial<Record<PreguntaNulidad, Respue
   const motivos = PREGUNTAS_NULIDAD.map((p) => p.id).filter((id) => respuestas[id] === "si");
   const dudas = PREGUNTAS_NULIDAD.map((p) => p.id).filter((id) => respuestas[id] === "nose");
   return { riesgo: motivos.length ? "alto" : dudas.length ? "medio" : "bajo", motivos, dudas };
+}
+
+/** Palabras que pueden indicar una situación protegida. Se buscan sin tildes y en minúsculas. */
+const INDICIOS: Record<PreguntaNulidad, RegExp> = {
+  representante: /sindica\w*|comite de empresa|delegad[oa] de personal|elecciones sindicales/,
+  reclamacion: /reclam\w*|inspeccion de trabajo|demanda\w*|papeleta|conciliacion previa|juzgado|abogad[oa]/,
+  derechos: /huelga|libertad de expresion|redes sociales|intimidad|queja\w*|critic\w*|denuncia\w*/,
+  embarazo: /embaraz\w*|maternidad|paternidad|lactancia|parto|nacimiento/,
+  conciliacion: /reduccion de jornada|conciliacion familiar|conciliar|excedencia|cuidado de (mi|su|un) \w+|adaptacion de (horario|jornada)/,
+  baja: /baja medica|de baja|parte de baja|incapacidad temporal|enferm\w*/,
+  discapacidad: /discapacidad|minusvalia|enfermedad cronica/,
+  adaptacion: /adaptacion del? puesto|puesto adaptado|apto con limitaciones|limitaciones|vigilancia de la salud|mutua/,
+  acoso: /acoso|discrimina\w*|hostiga\w*|testigo/,
+  violencia: /violencia de genero|violencia sexual|orden de alejamiento|maltrato/,
+};
+
+export type Indicio = { id: PreguntaNulidad; palabra: string };
+
+/** Busca en un texto pegado (correo, notas) palabras que apunten a un posible riesgo de nulidad. Sin IA: todo en local. */
+export function detectarIndicios(texto: string): Indicio[] {
+  // Se compara sin tildes, pero se devuelve la palabra tal como está escrita.
+  const original = [...texto.normalize("NFC")];
+  const limpio = original.map((c) => c.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()[0] ?? c).join("");
+  return PREGUNTAS_NULIDAD.flatMap((p) => {
+    const m = INDICIOS[p.id].exec(limpio);
+    return m ? [{ id: p.id, palabra: original.slice(m.index, m.index + m[0].length).join("") }] : [];
+  });
 }
 
 /** Meses entre dos fechas; una fracción de mes cuenta como mes completo. */

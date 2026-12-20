@@ -32,6 +32,7 @@ export default async function Ficha({ params }: PageProps<"/plantilla/[id]">) {
   const rows: [string, string][] = [
     ["Contrato", emp.contractType ?? "Sin indicar"],
     ["Convenio", emp.collectiveAgreement ?? "Sin indicar"],
+    ["Representante de los trabajadores", emp.workerRepresentative ? "Sí" : "No"],
     ["Fecha de alta", fecha(emp.startDate)],
     ...(emp.probationEnd ? [["Fin del periodo de prueba", fecha(emp.probationEnd)] as [string, string]] : []),
     ...(extra ? [["Horario", extra.schedule] as [string, string]] : []),
@@ -62,7 +63,7 @@ export default async function Ficha({ params }: PageProps<"/plantilla/[id]">) {
                   <strong>{alert}</strong> Si no va a continuar, hay que comunicarlo antes.
                 </span>
               </p>
-              <Link href={`/extincion?empleado=${encodeURIComponent(e.name)}`} className="flex min-h-11 items-center self-start rounded-xl bg-navy px-4 text-sm font-semibold text-white">
+              <Link href={`/extincion?empleado=${emp.id}`} className="flex min-h-11 items-center self-start rounded-xl bg-navy px-4 text-sm font-semibold text-white">
                 Valorar no superación
               </Link>
             </div>
@@ -108,7 +109,7 @@ export default async function Ficha({ params }: PageProps<"/plantilla/[id]">) {
           </section>
           <div className="flex gap-3">
             {extincion && (
-              <Link href={`/extincion?empleado=${encodeURIComponent(e.name)}`} className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-navy text-[15px] font-semibold text-white">
+              <Link href={`/extincion?empleado=${emp.id}`} className="flex min-h-12 flex-1 items-center justify-center rounded-2xl bg-navy text-[15px] font-semibold text-white">
                 Nuevo caso
               </Link>
             )}

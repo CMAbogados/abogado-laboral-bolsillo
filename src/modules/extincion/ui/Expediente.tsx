@@ -6,6 +6,7 @@ import { Icon } from "@/shared/ui/icons";
 import {
   DIAS_RECOMENDADOS,
   PREGUNTAS_NULIDAD,
+  detectarIndicios,
   eur,
   indemnizacionImprocedente,
   riesgoNulidad,
@@ -18,7 +19,7 @@ import {
 } from "../logic/expediente";
 import { inicioExpediente, rellenar } from "../templates/inicio-expediente";
 
-export type PersonaExpediente = { id: string; name: string; startDate: string | null };
+export type PersonaExpediente = { id: string; name: string; startDate: string | null; representante: boolean };
 
 const PASOS = ["Cómo funciona", "Los hechos", "Riesgo de nulidad", "Coste", "Carta"];
 
@@ -41,37 +42,26 @@ function Aviso({ riesgo, children }: { riesgo: Riesgo; children: React.ReactNode
 }
 
 /** Asistente de inicio de expediente contradictorio. Todo se calcula en el navegador; no se envía nada. */
-export function Expediente({
-  personas,
-  empresa,
-  hoy,
-  personaInicial,
-}: {
-  personas: PersonaExpediente[];
-  empresa: string;
-  hoy: string;
-  personaInicial?: string;
-}) {
+export function Expediente({ persona, empresa, hoy }: { persona: PersonaExpediente; empresa: string; hoy: string }) {
   const [paso, setPaso] = useState(0);
-  const inicial = personas.find((p) => p.id === personaInicial || p.name === personaInicial);
-  const [personaId, setPersonaId] = useState(inicial?.id ?? "");
-  const [nombreLibre, setNombreLibre] = useState(inicial ? "" : personaInicial ?? "");
-  const [obligatorio, setObligatorio] = useState({ representante: false, convenio: false });
-  const [convenioDias, setConvenioDias] = useState("");
   const [hechos, setHechos] = useState("");
+  const [contexto, setContexto] = useState("");
   const [conocimiento, setConocimiento] = useState(hoy);
   const [fechaHechos, setFechaHechos] = useState("");
   const [entrega, setEntrega] = useState(hoy);
   const [dias, setDias] = useState(DIAS_RECOMENDADOS);
-  const [respuestas, setRespuestas] = useState<Partial<Record<PreguntaNulidad, Respuesta>>>({});
-  const persona = personas.find((p) => p.id === personaId);
-  const [alta, setAlta] = useState(persona?.startDate ?? "");
+  const [respuestas, setRespuestas] = useState<Partial<Record<PreguntaNulidad, Respuesta>>>(
+    persona.representante ? { representante: "si" } : {},
+  );
+  const [alta, setAlta] = useState(persona.startDate ?? "");
   const [salario, setSalario] = useState("");
   const [lugar, setLugar] = useState("");
   const [copiado, setCopiado] = useState(false);
 
-  const nombre = persona?.name ?? nombreLibre;
-  const plazo = riesgoPlazo(dias, convenioDias ? Number(convenioDias) : null);
+  const nombre = persona.name;
+  const plazo = riesgoPlazo(dias, null);
+  const indicios = useMemo(() => detectarIndicios(`${hechos}\n${contexto}`), [hechos, contexto]);
+  const indicio = (id: PreguntaNulidad) => indicios.find((i) => i.id === id);
   const prescripcion = conocimiento ? riesgoPrescripcion(conocimiento, fechaHechos || null, hoy) : null;
   const nulidad = riesgoNulidad(respuestas);
   const limite = sumarDiasHabiles(entrega, dias);
@@ -94,11 +84,6 @@ export function Expediente({
       ? "medio"
       : "bajo";
 
-  const elegirPersona = (id: string) => {
-    setPersonaId(id);
-    setAlta(personas.find((p) => p.id === id)?.startDate ?? "");
-  };
-
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6 pb-28 lg:pb-0">
       <div className="flex flex-col gap-4">
@@ -107,7 +92,7 @@ export function Expediente({
             <Icon name="close" className="size-[22px]" />
           </Link>
           <span className="text-[13px] text-muted">
-            Paso {paso + 1} de {PASOS.length} · {PASOS[paso]}
+            Paso {paso + 1} de {PASOS.length} · {nombre}
           </span>
         </div>
         <div className="grid grid-cols-5 gap-1.5" aria-hidden="true">
@@ -125,14 +110,16 @@ export function Expediente({
               <strong>Qué es.</strong> Una carta en la que le cuentas a la persona qué hechos se le atribuyen y le das unos días para que explique su versión por escrito. Después, la empresa decide.
             </p>
             <p>
-              <strong>Por qué hacerlo.</strong> Es obligatorio si es representante de los trabajadores o delegado sindical, o si lo exige vuestro convenio. En los demás casos es muy recomendable: demuestra que la empresa ha actuado con rigor y protege el despido si acaba en juicio.
+              <strong>Por qué es necesario.</strong> Antes de despedir hay que dar a la persona la oportunidad de defenderse. Si no se hace, aunque los hechos sean ciertos, el despido podría declararse improcedente o incluso nulo: la empresa tendría que pagar una indemnización o readmitirla.
             </p>
             <p>
               <strong>Cuántos días.</strong> Recomendamos dar {DIAS_RECOMENDADOS} días hábiles, salvo que el convenio diga otra cosa. Darle solo unas horas puede hacer que un juez entienda que no tuvo una oportunidad real de defenderse.
             </p>
-            <p>
-              <strong>Si no se hace cuando es obligatorio.</strong> Aunque los hechos sean ciertos, el despido podría declararse improcedente o incluso nulo. La empresa tendría que pagar una indemnización o readmitir a la persona.
-            </p>
+            {persona.representante && (
+              <p className="rounded-2xl bg-warn-soft p-4 text-[#5c3d00]">
+                <strong>{nombre} es representante de los trabajadores.</strong> Además de a la persona, hay que dar audiencia al resto de representantes (comité o delegados) y, si está afiliada a un sindicato, a sus delegados sindicales.
+              </p>
+            )}
             <p>
               <strong>No esperes demasiado.</strong> Las faltas muy graves solo pueden sancionarse durante un tiempo limitado desde que la empresa las conoce.
             </p>
@@ -144,45 +131,20 @@ export function Expediente({
         <section className="flex flex-col gap-5">
           <h1 className="text-[26px] font-bold leading-tight tracking-tight">¿Qué ha pasado?</h1>
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="persona" className="text-sm font-semibold">Persona</label>
-            {personas.length > 0 ? (
-              <select id="persona" value={personaId} onChange={(e) => elegirPersona(e.target.value)} className={`${input} appearance-none`}>
-                <option value="">Elige de la plantilla</option>
-                {personas.map((p) => (
-                  <option key={p.id} value={p.id}>{p.name}</option>
-                ))}
-              </select>
-            ) : (
-              <input id="persona" value={nombreLibre} onChange={(e) => setNombreLibre(e.target.value)} placeholder="Nombre y apellidos" className={input} />
-            )}
-          </div>
-          <fieldset className="flex flex-col gap-2.5">
-            <legend className="mb-1 text-sm font-semibold">¿Alguna de estas situaciones?</legend>
-            {(
-              [
-                ["representante", "Es representante de los trabajadores o delegado sindical"],
-                ["convenio", "Nuestro convenio exige expediente"],
-              ] as const
-            ).map(([k, t]) => (
-              <label key={k} className="flex min-h-11 items-center gap-3 rounded-2xl border border-line bg-white px-4 text-[15px]">
-                <input type="checkbox" checked={obligatorio[k]} onChange={(e) => setObligatorio({ ...obligatorio, [k]: e.target.checked })} className="size-5 shrink-0 accent-navy" />
-                {t}
-              </label>
-            ))}
-            {(obligatorio.representante || obligatorio.convenio) && (
-              <Aviso riesgo="medio">En este caso el expediente es <strong>obligatorio</strong>. Sigue todos los pasos y no acortes el plazo.</Aviso>
-            )}
-            {obligatorio.convenio && (
-              <div className="flex flex-col gap-1.5">
-                <label htmlFor="convenioDias" className="text-sm font-semibold">Días que fija el convenio (si lo sabes)</label>
-                <input id="convenioDias" type="number" min={0} max={30} inputMode="numeric" value={convenioDias} onChange={(e) => setConvenioDias(e.target.value)} className={input} />
-              </div>
-            )}
-          </fieldset>
-          <div className="flex flex-col gap-1.5">
             <label htmlFor="hechos" className="text-sm font-semibold">Hechos</label>
             <textarea id="hechos" rows={6} value={hechos} onChange={(e) => setHechos(e.target.value)} placeholder="Qué pasó, cuándo, dónde y quién lo vio. Sé concreto: fechas y horas." className="resize-none rounded-2xl border border-[#ddd5c6] bg-white p-3.5 text-[15px]" />
+            <p className="text-[13px] text-muted">Este texto irá en la carta.</p>
           </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="contexto" className="text-sm font-semibold">Contexto (opcional)</label>
+            <textarea id="contexto" rows={5} value={contexto} onChange={(e) => setContexto(e.target.value)} placeholder="Pega aquí correos, mensajes o notas relacionados. No irá en la carta: sirve para detectar riesgos." className="resize-none rounded-2xl border border-[#ddd5c6] bg-white p-3.5 text-[15px]" />
+            <p className="text-[13px] text-muted">Se revisa en tu dispositivo; no se guarda ni se envía.</p>
+          </div>
+          {indicios.length > 0 && (
+            <Aviso riesgo="medio">
+              <strong>Posibles situaciones protegidas en el texto:</strong> {indicios.map((i) => `«${i.palabra}»`).join(", ")}. Las revisaremos en el siguiente paso.
+            </Aviso>
+          )}
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="flex flex-col gap-1.5">
               <label htmlFor="fechaHechos" className="text-sm font-semibold">Fecha de los hechos</label>
@@ -223,6 +185,11 @@ export function Expediente({
             {PREGUNTAS_NULIDAD.map((p) => (
               <li key={p.id} className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-4">
                 <span className="text-[15px] leading-snug">{p.texto}</span>
+                {p.id === "representante" && persona.representante ? (
+                  <span className="self-start rounded-full bg-risk-soft px-2.5 py-1 text-xs font-semibold text-risk">Según su ficha, sí</span>
+                ) : indicio(p.id) ? (
+                  <span className="self-start rounded-full bg-warn-soft px-2.5 py-1 text-xs font-semibold text-[#5c3d00]">Posible indicio en el texto: «{indicio(p.id)?.palabra}»</span>
+                ) : null}
                 <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={p.texto}>
                   {(
                     [

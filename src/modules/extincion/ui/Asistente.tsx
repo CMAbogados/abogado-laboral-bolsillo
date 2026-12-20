@@ -15,7 +15,7 @@ const OPTIONS = [
 const FACTS = ["Bajo rendimiento", "Retrasos", "Ausencias", "Actitud con compañeros", "Otro motivo"];
 
 /** Asistente guiado: una pregunta por pantalla. La valoración es de ejemplo hasta conectar la IA. */
-export function Asistente({ employeeName }: { employeeName?: string }) {
+export function Asistente({ employeeId, employeeName }: { employeeId?: string; employeeName?: string }) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState("prueba");
@@ -121,7 +121,7 @@ export function Asistente({ employeeName }: { employeeName?: string }) {
               type="button"
               onClick={() =>
                 step === 1 && picked === "despido"
-                  ? router.push(`/extincion/expediente${employeeName ? `?empleado=${encodeURIComponent(employeeName)}` : ""}`)
+                  ? router.push(`/extincion/expediente${employeeId ? `?empleado=${employeeId}` : ""}`)
                   : setStep(step + 1)
               }
               className="min-h-12 flex-1 rounded-2xl bg-navy text-[15px] font-semibold text-white">

@@ -14,6 +14,7 @@ export async function POST(request: NextRequest) {
     collectiveAgreement: text("collectiveAgreement"),
     startDate: text("startDate"),
     probationEnd: text("probationEnd"),
+    workerRepresentative: form.get("workerRepresentative") === "on",
   };
   const back = new URL("/plantilla/nueva", request.url);
   const invalid = validateNewEmployee(input);

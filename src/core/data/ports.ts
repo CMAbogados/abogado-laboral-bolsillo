@@ -86,9 +86,14 @@ export type Employee = {
   startDate: string | null;
   probationEnd: string | null;
   status: EmployeeStatus;
+  /** Representante legal de los trabajadores o delegado sindical (más garantías ante sanciones y despidos). */
+  workerRepresentative: boolean;
 };
 
-export type NewEmployee = Omit<Employee, "id" | "companyId" | "status"> & { status?: EmployeeStatus };
+export type NewEmployee = Omit<Employee, "id" | "companyId" | "status" | "workerRepresentative"> & {
+  status?: EmployeeStatus;
+  workerRepresentative?: boolean;
+};
 
 export interface EmployeesStore {
   list(companyId: CompanyId): Promise<Employee[]>;
@@ -108,7 +113,7 @@ export function createInMemoryEmployeesStore(initial: Employee[] = []): Employee
     },
     async create(companyId, input) {
       const id = `e${++seq}-${Date.now().toString(36)}`;
-      rows.push({ ...input, id, companyId, status: input.status ?? "active" });
+      rows.push({ ...input, id, companyId, status: input.status ?? "active", workerRepresentative: input.workerRepresentative ?? false });
       return id;
     },
   };

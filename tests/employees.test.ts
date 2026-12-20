@@ -70,3 +70,13 @@ describe("plantilla", () => {
     expect(initials("José de la Fuente")).toBe("JF");
   });
 });
+
+describe("representante de los trabajadores", () => {
+  it("por defecto no lo es y se guarda si se indica", async () => {
+    const store = createInMemoryEmployeesStore();
+    const a = await store.create("c", base);
+    const b = await store.create("c", { ...base, fullName: "Delegada", workerRepresentative: true });
+    expect((await store.get("c", a))?.workerRepresentative).toBe(false);
+    expect((await store.get("c", b))?.workerRepresentative).toBe(true);
+  });
+});
