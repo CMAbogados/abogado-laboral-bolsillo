@@ -18,6 +18,7 @@ describe("expediente contradictorio", () => {
   it("avisa del riesgo si solo se da el mismo día", () => {
     expect(riesgoPlazo(0).riesgo).toBe("alto");
     expect(riesgoPlazo(1).riesgo).toBe("medio");
+    expect(riesgoPlazo(2).mensaje).toContain("defendible");
     expect(riesgoPlazo(3).riesgo).toBe("bajo");
     expect(riesgoPlazo(3, 5).riesgo).toBe("alto");
   });

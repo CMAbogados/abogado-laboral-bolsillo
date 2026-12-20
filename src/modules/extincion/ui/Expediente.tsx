@@ -163,9 +163,9 @@ export function Expediente({ persona, empresa, hoy }: { persona: PersonaExpedien
           <fieldset className="flex flex-col gap-2.5">
             <legend className="mb-1 text-sm font-semibold">Días para que presente su versión</legend>
             <div className="flex flex-wrap gap-2">
-              {[0, 1, 2, 3, 5].map((d) => (
+              {[2, 3, 5].map((d) => (
                 <button key={d} type="button" aria-pressed={dias === d} onClick={() => setDias(d)} className={`min-h-11 rounded-full border px-4 text-sm ${dias === d ? "border-navy bg-navy text-white" : "border-[#ddd5c6] bg-white text-ink"}`}>
-                  {d === 0 ? "Solo ese día" : `${d} ${d === 1 ? "día hábil" : "días hábiles"}`}
+                  {`${d} días hábiles`}
                 </button>
               ))}
             </div>

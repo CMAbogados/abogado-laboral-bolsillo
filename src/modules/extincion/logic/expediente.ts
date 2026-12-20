@@ -43,7 +43,8 @@ export function riesgoPlazo(dias: number, convenioDias?: number | null): { riesg
     };
   if (dias < DIAS_MINIMOS)
     return { riesgo: "medio", mensaje: "Es un plazo corto. Te recomendamos dar al menos 3 días hábiles." };
-  if (dias < DIAS_RECOMENDADOS) return { riesgo: "medio", mensaje: "Plazo ajustado. Lo recomendable son 3 días hábiles." };
+  if (dias < DIAS_RECOMENDADOS)
+    return { riesgo: "medio", mensaje: "Es un plazo defendible, pero el mejor escenario es dar 3 días hábiles." };
   return { riesgo: "bajo", mensaje: "Plazo adecuado." };
 }
 
