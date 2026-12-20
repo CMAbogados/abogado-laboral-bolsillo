@@ -7,6 +7,6 @@ export const extincionModule: ModuleManifest = {
   version: "0.1.0",
   phase: 1,
   permissions: ["employees:read", "documents:write"],
-  routes: [{ path: "/extincion", label: "Extinción y disciplina" }],
+  routes: [{ path: "/extincion", label: "Extinción y disciplina", shortLabel: "Casos", icon: "briefcase" }],
   events: { emits: ["extincion.caso_escalado"], listens: [] },
 };
