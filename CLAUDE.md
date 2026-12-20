@@ -54,7 +54,8 @@ Reglas:
 - El expediente del empleado pertenece al núcleo. Los módulos lo leen; no lo duplican.
 - **Proveedor de datos intercambiable:** solo `src/core/data/` importa Supabase. El resto usa las interfaces de `ports.ts`. Cambiar de proveedor = escribir otro adaptador, sin tocar módulos.
 - **Sin dependencia del proveedor:** usar solo Postgres estándar. Lo único propio de Supabase es `auth.uid()`, encapsulado en `app.current_user_id()`. No usar Edge Functions, Realtime ni otras funciones exclusivas sin aprobarlo. El login también va detrás de una interfaz del núcleo (`src/core/auth/ports.ts`); `src/proxy.ts` exige sesión salvo en modo demostración (sin variables de Supabase).
-- Las migraciones SQL van en `supabase/migrations/`; `tests/migrations.test.ts` exige RLS en cada tabla.
+- La empresa actual se resuelve en `app/session.ts` (`getCurrentCompany`); sin empresa, el usuario va a `/alta`. Los datos se obtienen con `createDataContext` (`src/core/data/index.ts`).
+- Las migraciones SQL van en `supabase/migrations/` y, por ahora, se ejecutan a mano en el SQL Editor de Supabase; `tests/migrations.test.ts` exige RLS en cada tabla.
 - `tests/architecture.test.ts` comprueba estas reglas; si falla, se corrige el código, nunca el test.
 
 ## Multi-empresa y seguridad
