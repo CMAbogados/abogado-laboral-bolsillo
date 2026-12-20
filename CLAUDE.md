@@ -29,12 +29,17 @@ Documento de diseño: https://claude.ai/artifact/X2nw6nzkZRvw1PXNE76aN4
 
 ```
 src/
+  app/             # Rutas de Next.js. Único sitio que une núcleo y módulos (app/session.ts)
   core/            # Núcleo: empresas, usuarios, permisos, facturación, expediente del empleado
+    api/           # API pública del núcleo: lo único que pueden importar los módulos
+    registry/      # Registro de módulos (tipos y activación por empresa)
+    data/          # Capa de datos: interfaces (ports.ts) y adaptadores (Supabase, memoria)
   modules/
     extincion/     # Periodo de prueba, sanciones, despidos
     semaforo/      # Semáforo de cumplimiento
     protocolos/    # Acoso, desconexión digital (fase 2)
     acuerdos/      # Transacciones, novaciones, pactos (fase 2)
+    index.ts       # Lista de módulos instalados: quitar un módulo = quitarlo de aquí
   shared/          # UI y utilidades sin lógica de negocio
 supabase/
   migrations/      # Una carpeta o prefijo por módulo
@@ -46,6 +51,8 @@ Reglas:
 - El núcleo no depende de ningún módulo.
 - Cada módulo se activa o desactiva por empresa (tabla `company_modules`). Si está desactivado, sus rutas y menús no aparecen y nada más falla.
 - El expediente del empleado pertenece al núcleo. Los módulos lo leen; no lo duplican.
+- **Proveedor de datos intercambiable:** solo `src/core/data/` importa Supabase. El resto usa las interfaces de `ports.ts`. Cambiar de proveedor = escribir otro adaptador, sin tocar módulos.
+- `tests/architecture.test.ts` comprueba estas reglas; si falla, se corrige el código, nunca el test.
 
 ## Multi-empresa y seguridad
 
