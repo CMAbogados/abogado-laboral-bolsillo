@@ -4,19 +4,26 @@
  */
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
 import { cache } from "react";
 import { createDataContext } from "@/core/data";
 import type { Company } from "@/core/data/ports";
 import { installedModules, moduleRegistry } from "@/modules";
 import type { NavItem } from "@/shared/ui/AppShell";
 import { requestCookieJar } from "./auth";
+import { demoEmployeeSeed } from "./demo-data";
 
 /** Cookie con la empresa elegida (para usuarios con varias, p. ej. gestorías). */
 export const COMPANY_COOKIE = "empresa";
 
-export const getData = cache(async () =>
-  createDataContext(await requestCookieJar(), { demoModules: installedModules.map((m) => m.id) }),
-);
+export const getData = cache(async () => {
+  const jar = await requestCookieJar();
+  await connection(); // datos por petición: la fecha de hoy se calcula en cada visita
+  return createDataContext(jar, {
+    demoModules: installedModules.map((m) => m.id),
+    demoEmployees: demoEmployeeSeed(),
+  });
+});
 
 /** Empresa actual. Si el usuario aún no tiene ninguna, va al alta. */
 export const getCurrentCompany = cache(async (): Promise<Company> => {

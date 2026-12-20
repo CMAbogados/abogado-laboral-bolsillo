@@ -16,6 +16,8 @@ export const demoObligations: { name: string; light: Light; status: string }[] =
 
 export type DemoEmployee = {
   id: string;
+  /** Datos del expediente que se cargan en la plantilla de demostración. */
+  core: { jobTitle: string; department: string; startDate: string; probationInDays?: number; status: "active" | "sick_leave" };
   name: string;
   initials: string;
   role: string;
@@ -31,6 +33,7 @@ export type DemoEmployee = {
 export const demoEmployees: DemoEmployee[] = [
   {
     id: "marta-lopez",
+    core: { jobTitle: "Administrativa", department: "Oficina", startDate: "2026-11-02", probationInDays: 5, status: "active" },
     name: "Marta López",
     initials: "ML",
     role: "Administrativa · Oficina",
@@ -48,6 +51,7 @@ export const demoEmployees: DemoEmployee[] = [
   },
   {
     id: "juan-perez",
+    core: { jobTitle: "Mecánico", department: "Taller", startDate: "2019-03-11", status: "sick_leave" },
     name: "Juan Pérez",
     initials: "JP",
     role: "Mecánico · Taller",
@@ -70,3 +74,19 @@ export const demoCases: { title: string; status: string; light: Light }[] = [
   { title: "Despido · Luis Mora", status: "Con el abogado", light: "red" },
   { title: "Acuerdo · Sara Vidal", status: "Firmado", light: "green" },
 ];
+
+/** Plantilla de demostración para la capa de datos en memoria. */
+export function demoEmployeeSeed(today = new Date()) {
+  const plus = (d: number) => new Date(today.getTime() + d * 86_400_000).toISOString().slice(0, 10);
+  return demoEmployees.map((e) => ({
+    id: e.id,
+    fullName: e.name,
+    jobTitle: e.core.jobTitle,
+    department: e.core.department,
+    contractType: e.contract,
+    collectiveAgreement: e.agreement,
+    startDate: e.core.startDate,
+    probationEnd: e.core.probationInDays === undefined ? null : plus(e.core.probationInDays),
+    status: e.core.status,
+  }));
+}
