@@ -44,30 +44,30 @@ export default async function Home() {
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
           {semaforo && (
-            <Link href="/semaforo" className="flex flex-col gap-4 rounded-[20px] bg-navy p-5 text-white lg:p-6">
-              <div className="flex items-baseline justify-between">
-                <h2 className="text-[15px] font-medium text-cream">Cumplimiento laboral</h2>
-                <span className="text-[13px] text-cream">
-                  {ok} de {demoObligations.length} al día
-                </span>
-              </div>
-              <div className="flex gap-1.5" aria-hidden="true">
-                <span className="h-2 rounded bg-[#6fcf97]" style={{ flex: count("green") }} />
-                <span className="h-2 rounded bg-[#f2c94c]" style={{ flex: count("amber") }} />
-                <span className="h-2 rounded bg-[#ff7a6e]" style={{ flex: count("red") }} />
-              </div>
-              <ul className="flex flex-col gap-2.5 text-sm">
-                {demoObligations
-                  .filter((o) => o.light !== "green")
-                  .map((o) => (
-                    <li key={o.name} className="flex items-center gap-2.5">
-                      <LightDot light={o.light} onDark />
-                      <span className="flex-1">{o.name}</span>
-                      <span className="text-cream">{o.status}</span>
-                    </li>
-                  ))}
-              </ul>
-            </Link>
+            <section className="flex flex-col gap-3">
+              <h2 className="text-[17px] font-semibold">Cumplimiento</h2>
+              <Link href="/semaforo" className="flex flex-col gap-4 rounded-[20px] bg-navy p-5 text-white">
+                <p className="text-[15px] font-medium text-cream">
+                  {ok} de {demoObligations.length} obligaciones al día
+                </p>
+                <div className="flex gap-1.5" aria-hidden="true">
+                  <span className="h-2 rounded bg-[#6fcf97]" style={{ flex: count("green") }} />
+                  <span className="h-2 rounded bg-[#f2c94c]" style={{ flex: count("amber") }} />
+                  <span className="h-2 rounded bg-[#ff7a6e]" style={{ flex: count("red") }} />
+                </div>
+                <ul className="flex flex-col gap-2.5 text-sm">
+                  {demoObligations
+                    .filter((o) => o.light !== "green")
+                    .map((o) => (
+                      <li key={o.name} className="flex items-center gap-2.5">
+                        <LightDot light={o.light} onDark />
+                        <span className="flex-1">{o.name}</span>
+                        <span className="text-cream">{o.status}</span>
+                      </li>
+                    ))}
+                </ul>
+              </Link>
+            </section>
           )}
 
           <section className="flex flex-col gap-3">
@@ -78,11 +78,11 @@ export default async function Home() {
           </section>
 
           {extincion && (
-            <section className="hidden flex-col rounded-[20px] border border-line bg-white px-6 py-5 lg:flex">
-              <h2 className="mb-2 text-[17px] font-semibold">Casos abiertos</h2>
-              <ul>
+            <section className="hidden flex-col gap-3 lg:flex">
+              <h2 className="text-[17px] font-semibold">Casos abiertos</h2>
+              <ul className="rounded-[20px] border border-line bg-white px-5">
                 {demoCases.map((c) => (
-                  <li key={c.title} className="flex items-center gap-3 border-b border-[#f0ebe1] py-3 last:border-0">
+                  <li key={c.title} className="flex min-h-14 items-center gap-3 border-b border-[#f0ebe1] last:border-0">
                     <LightDot light={c.light} />
                     <span className="flex-1 text-sm">{c.title}</span>
                     <span className="text-xs text-muted">{c.status}</span>
