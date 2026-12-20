@@ -103,9 +103,16 @@ export default async function Home() {
           </div>
         </section>
 
-        <div className="flex items-center justify-center gap-2 lg:hidden">
-          <span className="text-xs text-muted">Respaldado por</span>
-          <Image src="/logo-cm.png" alt="CM Abogados" width={814} height={146} className="h-4 w-auto" />
+        <div className="flex flex-col items-center gap-4 lg:hidden">
+          <div className="flex items-center justify-center gap-2">
+            <span className="text-xs text-muted">Respaldado por</span>
+            <Image src="/logo-cm.png" alt="CM Abogados" width={814} height={146} className="h-4 w-auto" />
+          </div>
+          <form action="/auth/salir" method="post">
+            <button type="submit" className="min-h-11 px-4 text-sm text-muted underline underline-offset-4">
+              Cerrar sesión
+            </button>
+          </form>
         </div>
       </div>
     </AppShell>

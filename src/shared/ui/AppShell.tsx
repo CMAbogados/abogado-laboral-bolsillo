@@ -44,6 +44,11 @@ export function AppShell({
           </Link>
         ))}
         <div className="flex-1" />
+        <form action="/auth/salir" method="post">
+          <button type="submit" className="mb-3 flex min-h-11 w-full items-center rounded-xl px-3 text-sm text-slate-300 hover:bg-white/5 hover:text-white">
+            Cerrar sesión
+          </button>
+        </form>
         <div className="flex flex-col items-start gap-1.5 rounded-xl bg-white p-3">
           <span className="text-xs text-muted">Respaldado por</span>
           <Image src="/logo-cm.png" alt="CM Abogados" width={814} height={146} className="h-4 w-auto" />
