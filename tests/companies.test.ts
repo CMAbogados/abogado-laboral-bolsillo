@@ -46,3 +46,19 @@ describe("alta de empresa", () => {
     expect(sql).toContain("app.current_user_id()");
   });
 });
+
+describe("permisos del esquema app", () => {
+  it("los usuarios con sesión pueden usar las funciones de seguridad", () => {
+    const sql = readFileSync(join(__dirname, "..", "supabase", "migrations", "20261220020000_permisos_app.sql"), "utf8");
+    expect(sql).toContain("grant usage on schema app to authenticated");
+  });
+});
+
+describe("permisos de tabla", () => {
+  it("los usuarios con sesión tienen permiso sobre las tablas del núcleo y anon no", () => {
+    const sql = readFileSync(join(__dirname, "..", "supabase", "migrations", "20261220020000_permisos_app.sql"), "utf8").replace(/--.*$/gm, "");
+    expect(sql).toContain("public.companies");
+    expect(sql).toContain("public.employees");
+    expect(sql).not.toMatch(/to\s+anon/);
+  });
+});
