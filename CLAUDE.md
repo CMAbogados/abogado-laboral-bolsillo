@@ -69,7 +69,7 @@ Reglas:
 
 ## IA y contenido jurídico
 
-- Las cartas y documentos se generan a partir de las plantillas de la boutique (`templates/`), no desde cero.
+- Las cartas y documentos se generan a partir de las plantillas de la boutique (`src/modules/<módulo>/templates/`, una por casuística), no desde cero.
 - Toda respuesta jurídica muestra sus fuentes (norma, artículo, convenio) y un aviso de que es información jurídica, no asesoramiento personalizado.
 - En casos de riesgo alto, ofrecer siempre "Consultar al abogado".
 - Idioma de la interfaz y del contenido: español de España.

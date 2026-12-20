@@ -49,6 +49,10 @@ export default async function NuevaPersona({ searchParams }: PageProps<"/plantil
             <Field id="startDate" label="Fecha de alta" type="date" />
             <Field id="probationEnd" label="Fin del periodo de prueba" type="date" />
           </div>
+          <label className="flex min-h-12 items-center gap-3 rounded-2xl border border-[#ddd5c6] bg-white px-4 text-[15px]">
+            <input type="checkbox" name="workerRepresentative" className="size-5 shrink-0 accent-navy" />
+            Representante de los trabajadores o delegado sindical
+          </label>
           <p className="text-[13px] leading-relaxed text-muted">
             Te avisaremos cuando falten 15 días o menos para que acabe el periodo de prueba.
           </p>

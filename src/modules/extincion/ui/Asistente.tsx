@@ -1,20 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/shared/ui/icons";
 
 const OPTIONS = [
   { id: "prueba", title: "No superación del periodo de prueba", sub: "Valoramos el riesgo antes de comunicarlo" },
   { id: "sancion", title: "Sanción disciplinaria", sub: "Faltas leves, graves o muy graves según convenio" },
-  { id: "despido", title: "Despido disciplinario", sub: "Carta a partir de los hechos y tu modelo" },
+  { id: "despido", title: "Despido disciplinario", sub: "Empieza con el expediente: escuchar su versión" },
   { id: "objetivo", title: "Despido objetivo", sub: "Causas económicas, técnicas u organizativas" },
 ];
 
 const FACTS = ["Bajo rendimiento", "Retrasos", "Ausencias", "Actitud con compañeros", "Otro motivo"];
 
 /** Asistente guiado: una pregunta por pantalla. La valoración es de ejemplo hasta conectar la IA. */
-export function Asistente({ employeeName }: { employeeName?: string }) {
+export function Asistente({ employeeId, employeeName }: { employeeId?: string; employeeName?: string }) {
+  const router = useRouter();
   const [step, setStep] = useState(1);
   const [picked, setPicked] = useState("prueba");
   const [marked, setMarked] = useState<string[]>([]);
@@ -115,7 +117,14 @@ export function Asistente({ employeeName }: { employeeName?: string }) {
             {step === 2 && (
               <button type="button" onClick={() => setStep(1)} className="min-h-12 rounded-2xl border border-[#ddd5c6] bg-white px-5 text-[15px] font-semibold text-navy">Atrás</button>
             )}
-            <button type="button" onClick={() => setStep(step + 1)} className="min-h-12 flex-1 rounded-2xl bg-navy text-[15px] font-semibold text-white">
+            <button
+              type="button"
+              onClick={() =>
+                step === 1 && picked === "despido"
+                  ? router.push(`/extincion/expediente${employeeId ? `?empleado=${employeeId}` : ""}`)
+                  : setStep(step + 1)
+              }
+              className="min-h-12 flex-1 rounded-2xl bg-navy text-[15px] font-semibold text-white">
               {step === 2 ? "Ver valoración" : "Continuar"}
             </button>
           </>

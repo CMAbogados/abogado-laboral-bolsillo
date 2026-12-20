@@ -1,11 +1,14 @@
 import { Suspense } from "react";
 import { Asistente } from "@/modules/extincion/ui/Asistente";
 import { AppShell } from "@/shared/ui/AppShell";
-import { getNav, requireModule } from "../session";
+import { getCurrentCompany, getData, getNav, requireModule } from "../session";
 
 async function AsistenteConEmpleado({ searchParams }: { searchParams: PageProps<"/extincion">["searchParams"] }) {
   const { empleado } = await searchParams;
-  return <Asistente employeeName={typeof empleado === "string" ? empleado : undefined} />;
+  if (typeof empleado !== "string") return <Asistente />;
+  const [data, company] = await Promise.all([getData(), getCurrentCompany()]);
+  const emp = await data.employees.get(company.id, empleado);
+  return emp ? <Asistente employeeId={emp.id} employeeName={emp.fullName} /> : <Asistente />;
 }
 
 export default async function Page({ searchParams }: PageProps<"/extincion">) {
