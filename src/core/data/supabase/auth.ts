@@ -1,14 +1,8 @@
-import { createServerClient } from "@supabase/ssr";
-import type { AuthService, CookieJar } from "../../auth/ports";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { AuthService } from "../../auth/ports";
 
 /** Adaptador de Supabase Auth: acceso por enlace mágico, sesión en cookies. */
-export function createSupabaseAuth(url: string, key: string, cookies: CookieJar): AuthService {
-  const db = createServerClient(url, key, {
-    cookies: {
-      getAll: () => cookies.getAll(),
-      setAll: (list, headers) => cookies.setAll(list as Parameters<CookieJar["setAll"]>[0], headers),
-    },
-  });
+export function createSupabaseAuth(db: SupabaseClient): AuthService {
   return {
     demo: false,
     async getUser() {

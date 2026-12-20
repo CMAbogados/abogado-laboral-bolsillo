@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createDemoAuth, isValidEmail, safeNext } from "@/core/auth/ports";
-import { createAuth, isAuthConfigured } from "@/core/data/auth";
+import { createAuth, isAuthConfigured } from "@/core/data";
 
 const jar = { getAll: () => [], setAll: () => {} };
 

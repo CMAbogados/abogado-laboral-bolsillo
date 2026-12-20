@@ -1,13 +1,13 @@
-/** Une el inicio de sesión del núcleo con las cookies de Next.js. */
+/** Une el inicio de sesión y los datos del núcleo con las cookies de Next.js. */
 import { cookies } from "next/headers";
 import type { NextRequest, NextResponse } from "next/server";
-import { createAuth } from "@/core/data/auth";
+import { createAuth } from "@/core/data";
 import type { CookieJar } from "@/core/auth/ports";
 
-/** Para páginas, acciones y rutas del servidor. */
-export async function getAuth() {
+/** Cookies de la petición para páginas, acciones y rutas del servidor. */
+export async function requestCookieJar(): Promise<CookieJar> {
   const store = await cookies();
-  const jar: CookieJar = {
+  return {
     getAll: () => store.getAll(),
     setAll: (list) => {
       try {
@@ -17,7 +17,10 @@ export async function getAuth() {
       }
     },
   };
-  return createAuth(jar);
+}
+
+export async function getAuth() {
+  return createAuth(await requestCookieJar());
 }
 
 /** Para el proxy: lee de la petición y escribe en la respuesta. */

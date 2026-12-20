@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { isAuthConfigured } from "@/core/data/auth";
+import { isAuthConfigured } from "@/core/data";
 
 export const metadata = { title: "Acceso · Abogado de bolsillo" };
 

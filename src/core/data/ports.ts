@@ -7,6 +7,17 @@ import type { ModuleId } from "../registry/types";
 
 export type CompanyId = string;
 
+export type Company = { id: CompanyId; name: string; taxId: string | null };
+
+export type NewCompany = { name: string; taxId: string | null; modules: ModuleId[] };
+
+export interface CompaniesStore {
+  /** Empresas a las que el usuario actual tiene acceso (propias o de su gestoría). */
+  listMine(): Promise<Company[]>;
+  /** Crea la empresa, hace propietario al usuario actual y activa los módulos. */
+  create(input: NewCompany): Promise<CompanyId>;
+}
+
 export interface CompanyModulesStore {
   /** Ids de módulos activos para la empresa (tabla company_modules). */
   listEnabled(companyId: CompanyId): Promise<ModuleId[]>;
@@ -31,4 +42,30 @@ export function createInMemoryCompanyModulesStore(
       state.set(companyId, set);
     },
   };
+}
+
+export function createInMemoryCompaniesStore(
+  initial: Company[],
+  modules: CompanyModulesStore,
+): CompaniesStore {
+  const companies = [...initial];
+  return {
+    async listMine() {
+      return [...companies];
+    },
+    async create({ name, taxId, modules: ids }) {
+      const id = `c${companies.length + 1}`;
+      companies.push({ id, name, taxId });
+      for (const m of ids) await modules.setEnabled(id, m, true);
+      return id;
+    },
+  };
+}
+
+/** Normaliza y valida los datos del alta. Devuelve un mensaje de error o null. */
+export function validateNewCompany(name: string, taxId: string): string | null {
+  if (!name.trim() || name.trim().length > 200) return "nombre";
+  // NIF/CIF español: letra o dígito + 7 dígitos + letra o dígito (validación de formato).
+  if (taxId.trim() && !/^[A-Z0-9]\d{7}[A-Z0-9]$/i.test(taxId.trim())) return "cif";
+  return null;
 }

@@ -1,21 +1,40 @@
 /**
- * Composición: une el núcleo con los módulos instalados.
- * Provisional: empresa de demostración en memoria hasta conectar Supabase.
+ * Composición: une el núcleo con los módulos instalados para la petición actual
+ * (usuario con sesión y empresa seleccionada).
  */
-import { notFound } from "next/navigation";
-import { createInMemoryCompanyModulesStore } from "@/core/data/ports";
+import { cookies } from "next/headers";
+import { notFound, redirect } from "next/navigation";
+import { cache } from "react";
+import { createDataContext } from "@/core/data";
+import type { Company } from "@/core/data/ports";
 import { installedModules, moduleRegistry } from "@/modules";
 import type { NavItem } from "@/shared/ui/AppShell";
+import { requestCookieJar } from "./auth";
 
-const DEMO_COMPANY = "demo";
+/** Cookie con la empresa elegida (para usuarios con varias, p. ej. gestorías). */
+export const COMPANY_COOKIE = "empresa";
 
-const store = createInMemoryCompanyModulesStore({
-  [DEMO_COMPANY]: installedModules.map((m) => m.id),
+export const getData = cache(async () =>
+  createDataContext(await requestCookieJar(), { demoModules: installedModules.map((m) => m.id) }),
+);
+
+/** Empresa actual. Si el usuario aún no tiene ninguna, va al alta. */
+export const getCurrentCompany = cache(async (): Promise<Company> => {
+  const data = await getData();
+  const list = await data.companies.listMine();
+  if (list.length === 0) redirect("/alta");
+  const chosen = (await cookies()).get(COMPANY_COOKIE)?.value;
+  return list.find((c) => c.id === chosen) ?? list[0];
+});
+
+const getEnabledModules = cache(async () => {
+  const [data, company] = await Promise.all([getData(), getCurrentCompany()]);
+  return data.companyModules.listEnabled(company.id);
 });
 
 /** Menú: secciones del núcleo + las de los módulos activos + el abogado. */
 export async function getNav(): Promise<NavItem[]> {
-  const enabled = await store.listEnabled(DEMO_COMPANY);
+  const enabled = await getEnabledModules();
   return [
     { path: "/", label: "Inicio", icon: "home" },
     { path: "/plantilla", label: "Plantilla", icon: "people" },
@@ -25,8 +44,7 @@ export async function getNav(): Promise<NavItem[]> {
 }
 
 export async function isModuleEnabled(moduleId: string) {
-  const enabled = await store.listEnabled(DEMO_COMPANY);
-  return enabled.includes(moduleId);
+  return (await getEnabledModules()).includes(moduleId);
 }
 
 /** Si el módulo no está activo para la empresa, la ruta no existe (404). */

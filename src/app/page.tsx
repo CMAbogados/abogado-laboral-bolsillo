@@ -3,10 +3,12 @@ import Link from "next/link";
 import { AppShell } from "@/shared/ui/AppShell";
 import { ActionCard, LightDot, QuickLink } from "@/shared/ui/parts";
 import { demoCases, demoCompany, demoObligations, demoToday } from "./demo-data";
-import { getNav, isModuleEnabled } from "./session";
+import { getCurrentCompany, getData, getNav, isModuleEnabled } from "./session";
 
 export default async function Home() {
-  const [nav, semaforo, extincion] = await Promise.all([
+  const [data, company, nav, semaforo, extincion] = await Promise.all([
+    getData(),
+    getCurrentCompany(),
     getNav(),
     isModuleEnabled("semaforo"),
     isModuleEnabled("extincion"),
@@ -20,15 +22,15 @@ export default async function Home() {
         <header className="flex items-center justify-between gap-4 lg:items-end">
           <div>
             <p className="text-sm text-muted">
-              {demoCompany.name}
-              <span className="hidden lg:inline"> · {demoCompany.people} personas</span>
+              {company.name}
+              {data.demo && <span className="hidden lg:inline"> · {demoCompany.people} personas</span>}
             </p>
             <h1 className="mt-1 text-[26px] font-bold tracking-tight lg:text-[32px]">
-              Buenos días, {demoCompany.userName}
+              {data.demo ? `Buenos días, ${demoCompany.userName}` : "Hola"}
             </h1>
           </div>
           <span className="flex size-11 items-center justify-center rounded-full bg-navy text-[15px] font-semibold text-white lg:hidden">
-            {demoCompany.initials}
+            {data.demo ? demoCompany.initials : initials(company.name)}
           </span>
           <div className="hidden gap-3 lg:flex">
             <Link href="/abogado" className="flex min-h-11 items-center rounded-xl bg-cream px-4 text-sm font-semibold text-navy">
@@ -41,6 +43,12 @@ export default async function Home() {
             )}
           </div>
         </header>
+
+        {!data.demo && (
+          <p className="rounded-2xl bg-cream/60 px-4 py-3 text-sm text-navy">
+            Estás viendo datos de ejemplo. Pronto podrás añadir tu plantilla y tus casos.
+          </p>
+        )}
 
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-3 lg:items-start">
           {semaforo && (
@@ -117,4 +125,10 @@ export default async function Home() {
       </div>
     </AppShell>
   );
+}
+
+/** Iniciales de la empresa para el avatar (p. ej. "Talleres Ruiz" → "TR"). */
+function initials(name: string) {
+  const words = name.replace(/[,.]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !/^(s\.?l|s\.?a|slu)$/i.test(w));
+  return (words.slice(0, 2).map((w) => w[0]).join("") || name.slice(0, 2)).toUpperCase();
 }
