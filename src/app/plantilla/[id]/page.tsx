@@ -1,24 +1,42 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { probationDaysLeft, STATUS_LABELS } from "@/core/data/ports";
+import { initials } from "@/shared/text";
 import { AppShell } from "@/shared/ui/AppShell";
 import { Icon } from "@/shared/ui/icons";
 import { demoEmployees } from "../../demo-data";
-import { getNav, isModuleEnabled } from "../../session";
+import { getCurrentCompany, getData, getNav, isModuleEnabled } from "../../session";
 
-export function generateStaticParams() {
-  return demoEmployees.map((e) => ({ id: e.id }));
-}
+const fecha = (iso: string | null) =>
+  iso ? new Date(`${iso}T12:00:00`).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" }) : "Sin indicar";
 
 export default async function Ficha({ params }: PageProps<"/plantilla/[id]">) {
   const { id } = await params;
-  const e = demoEmployees.find((x) => x.id === id);
-  if (!e) notFound();
+  const [data, company] = await Promise.all([getData(), getCurrentCompany()]);
+  const emp = await data.employees.get(company.id, id);
+  if (!emp) notFound();
   const [nav, extincion] = await Promise.all([getNav(), isModuleEnabled("extincion")]);
+  // Historial y documentos de ejemplo solo en modo demostración, hasta que existan de verdad.
+  const extra = data.demo ? demoEmployees.find((x) => x.id === emp.id) : undefined;
+  const e = {
+    name: emp.fullName,
+    initials: initials(emp.fullName),
+    role: [emp.jobTitle, emp.department].filter(Boolean).join(" · "),
+    status: STATUS_LABELS[emp.status],
+    history: extra?.history ?? [],
+    documents: extra?.documents ?? [],
+  };
+  const days = probationDaysLeft(emp, new Date());
+  const alert =
+    days === null ? null : days === 0 ? "El periodo de prueba termina hoy." : `El periodo de prueba termina en ${days} ${days === 1 ? "día" : "días"}.`;
   const rows: [string, string][] = [
-    ["Contrato", e.contract],
-    ["Convenio", e.agreement],
-    ["Horario", e.schedule],
+    ["Contrato", emp.contractType ?? "Sin indicar"],
+    ["Convenio", emp.collectiveAgreement ?? "Sin indicar"],
+    ["Fecha de alta", fecha(emp.startDate)],
+    ...(emp.probationEnd ? [["Fin del periodo de prueba", fecha(emp.probationEnd)] as [string, string]] : []),
+    ...(extra ? [["Horario", extra.schedule] as [string, string]] : []),
   ];
+  const statusTone = emp.status === "active" ? "bg-ok-soft text-ok" : "bg-warn-soft text-warn";
 
   return (
     <AppShell nav={nav} active="/plantilla">
@@ -31,17 +49,17 @@ export default async function Ficha({ params }: PageProps<"/plantilla/[id]">) {
             <span className="flex size-16 items-center justify-center rounded-full bg-cream text-[22px] font-bold text-navy">{e.initials}</span>
             <div className="flex flex-col gap-1">
               <h1 className="text-2xl font-bold tracking-tight">{e.name}</h1>
-              <p className="text-sm text-muted">{e.role}</p>
-              <span className="self-start rounded-full bg-ok-soft px-2.5 py-1 text-xs font-semibold text-ok">{e.status}</span>
+              {e.role && <p className="text-sm text-muted">{e.role}</p>}
+              <span className={`self-start rounded-full px-2.5 py-1 text-xs font-semibold ${statusTone}`}>{e.status}</span>
             </div>
           </div>
 
-          {e.alert && extincion && (
+          {alert && extincion && (
             <div className="flex flex-col gap-3 rounded-2xl bg-warn-soft p-4">
               <p className="flex gap-2.5 text-sm leading-relaxed text-[#5c3d00]">
                 <Icon name="clock" className="mt-0.5 size-5 shrink-0 text-warn" />
                 <span>
-                  <strong>{e.alert}</strong> Si no va a continuar, hay que comunicarlo antes.
+                  <strong>{alert}</strong> Si no va a continuar, hay que comunicarlo antes.
                 </span>
               </p>
               <Link href={`/extincion?empleado=${encodeURIComponent(e.name)}`} className="flex min-h-11 items-center self-start rounded-xl bg-navy px-4 text-sm font-semibold text-white">
@@ -63,6 +81,7 @@ export default async function Ficha({ params }: PageProps<"/plantilla/[id]">) {
         <div className="flex flex-col gap-6">
           <section>
             <h2 className="mb-3 text-[17px] font-semibold">Historial</h2>
+            {e.history.length === 0 && <p className="text-sm text-muted">Sin anotaciones todavía.</p>}
             <ol className="pl-1.5">
               {e.history.map((h, i) => (
                 <li key={h.title} className="flex gap-3.5">
@@ -80,6 +99,7 @@ export default async function Ficha({ params }: PageProps<"/plantilla/[id]">) {
           </section>
           <section>
             <h2 className="mb-3 text-[17px] font-semibold">Documentos</h2>
+            {e.documents.length === 0 && <p className="text-sm text-muted">Sin documentos todavía.</p>}
             <ul className="flex flex-wrap gap-2">
               {e.documents.map((d) => (
                 <li key={d} className="rounded-full border border-line bg-white px-3 py-2 text-[13px]">{d}</li>

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { AppShell } from "@/shared/ui/AppShell";
+import { initials } from "@/shared/text";
 import { ActionCard, LightDot, QuickLink } from "@/shared/ui/parts";
 import { demoCases, demoCompany, demoObligations, demoToday } from "./demo-data";
 import { getCurrentCompany, getData, getNav, isModuleEnabled } from "./session";
@@ -13,6 +14,7 @@ export default async function Home() {
     isModuleEnabled("semaforo"),
     isModuleEnabled("extincion"),
   ]);
+  const people = data.demo ? demoCompany.people : (await data.employees.list(company.id)).length;
   const ok = demoObligations.filter((o) => o.light === "green").length;
   const count = (l: string) => demoObligations.filter((o) => o.light === l).length;
 
@@ -23,7 +25,11 @@ export default async function Home() {
           <div>
             <p className="text-sm text-muted">
               {company.name}
-              {data.demo && <span className="hidden lg:inline"> · {demoCompany.people} personas</span>}
+              {people > 0 && (
+                <span className="hidden lg:inline">
+                  {" "}· {people} {people === 1 ? "persona" : "personas"}
+                </span>
+              )}
             </p>
             <h1 className="mt-1 text-[26px] font-bold tracking-tight lg:text-[32px]">
               {data.demo ? `Buenos días, ${demoCompany.userName}` : "Hola"}
@@ -127,8 +133,3 @@ export default async function Home() {
   );
 }
 
-/** Iniciales de la empresa para el avatar (p. ej. "Talleres Ruiz" → "TR"). */
-function initials(name: string) {
-  const words = name.replace(/[,.]/g, " ").split(/\s+/).filter((w) => w.length > 2 && !/^(s\.?l|s\.?a|slu)$/i.test(w));
-  return (words.slice(0, 2).map((w) => w[0]).join("") || name.slice(0, 2)).toUpperCase();
-}
