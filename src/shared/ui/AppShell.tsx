@@ -1,35 +1,76 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Icon } from "./icons";
 
-type MenuItem = { path: string; label: string };
+export type NavItem = { path: string; label: string; shortLabel?: string; icon?: string };
 
 /**
- * Estructura común, pensada primero para móvil: cabecera fija y
- * contenido a una columna que se ensancha en tablet y escritorio.
+ * Estructura común. Móvil: contenido a una columna y barra inferior.
+ * Ordenador (lg): menú lateral azul marino y contenido ancho.
  */
-export function AppShell({ menu, children }: { menu: MenuItem[]; children: ReactNode }) {
+export function AppShell({
+  nav,
+  active,
+  children,
+}: {
+  nav: NavItem[];
+  active: string;
+  children: ReactNode;
+}) {
+  const isActive = (path: string) => (path === "/" ? active === "/" : active.startsWith(path));
   return (
-    <div className="flex min-h-full flex-col bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-10 bg-blue-900 px-4 py-3 text-white shadow">
-        <Link href="/" className="text-lg font-semibold">
+    <div className="min-h-dvh lg:flex">
+      <nav
+        aria-label="Navegación principal"
+        className="hidden w-60 shrink-0 flex-col gap-1 bg-navy px-4 py-7 text-white lg:sticky lg:top-0 lg:flex lg:h-dvh"
+      >
+        <Link href="/" className="mx-3 mb-7 text-lg font-bold tracking-tight">
           Abogado de bolsillo
         </Link>
-      </header>
-      <nav aria-label="Módulos" className="overflow-x-auto border-b bg-white">
-        <ul className="flex gap-2 px-4 py-2">
-          {menu.map((item) => (
-            <li key={item.path}>
-              <Link
-                href={item.path}
-                className="block min-h-11 whitespace-nowrap rounded-lg px-4 py-3 text-base hover:bg-slate-100"
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+        {nav.map((item) => (
+          <Link
+            key={item.path}
+            href={item.path}
+            aria-current={isActive(item.path) ? "page" : undefined}
+            className={`flex min-h-11 items-center gap-3 rounded-xl px-3 text-sm ${
+              isActive(item.path)
+                ? "bg-cream/15 font-semibold text-white"
+                : "text-slate-300 hover:bg-white/5 hover:text-white"
+            }`}
+          >
+            <Icon name={item.icon ?? "doc"} />
+            {item.label}
+          </Link>
+        ))}
+        <div className="flex-1" />
+        <div className="flex flex-col items-start gap-1.5 rounded-xl bg-white p-3">
+          <span className="text-xs text-muted">Respaldado por</span>
+          <Image src="/logo-cm.png" alt="CM Abogados" width={814} height={146} className="h-4 w-auto" />
+        </div>
       </nav>
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 lg:px-8">{children}</main>
+
+      <main className="mx-auto w-full max-w-6xl px-5 pt-6 pb-32 sm:px-8 lg:px-12 lg:py-10">{children}</main>
+
+      <nav
+        aria-label="Navegación principal"
+        className="fixed inset-x-0 bottom-0 z-20 grid border-t border-line bg-white px-2 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] lg:hidden"
+        style={{ gridTemplateColumns: `repeat(${nav.length}, minmax(0, 1fr))` }}
+      >
+        {nav.map((item) => (
+          <Link
+            key={item.path}
+            href={item.path}
+            aria-current={isActive(item.path) ? "page" : undefined}
+            className={`flex min-h-12 flex-col items-center justify-center gap-1 text-[11px] ${
+              isActive(item.path) ? "font-semibold text-navy" : "text-muted"
+            }`}
+          >
+            <Icon name={item.icon ?? "doc"} className="size-[22px]" />
+            {item.shortLabel ?? item.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }

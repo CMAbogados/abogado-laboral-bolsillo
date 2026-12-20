@@ -5,6 +5,7 @@
 import { notFound } from "next/navigation";
 import { createInMemoryCompanyModulesStore } from "@/core/data/ports";
 import { installedModules, moduleRegistry } from "@/modules";
+import type { NavItem } from "@/shared/ui/AppShell";
 
 const DEMO_COMPANY = "demo";
 
@@ -12,18 +13,23 @@ const store = createInMemoryCompanyModulesStore({
   [DEMO_COMPANY]: installedModules.map((m) => m.id),
 });
 
-export async function getMenu() {
+/** Menú: secciones del núcleo + las de los módulos activos + el abogado. */
+export async function getNav(): Promise<NavItem[]> {
   const enabled = await store.listEnabled(DEMO_COMPANY);
-  return moduleRegistry.menuFor(enabled);
+  return [
+    { path: "/", label: "Inicio", icon: "home" },
+    { path: "/plantilla", label: "Plantilla", icon: "people" },
+    ...moduleRegistry.menuFor(enabled),
+    { path: "/abogado", label: "Abogado", icon: "scale" },
+  ];
 }
 
-export async function getEnabledModules() {
+export async function isModuleEnabled(moduleId: string) {
   const enabled = await store.listEnabled(DEMO_COMPANY);
-  return moduleRegistry.enabledFor(enabled);
+  return enabled.includes(moduleId);
 }
 
 /** Si el módulo no está activo para la empresa, la ruta no existe (404). */
 export async function requireModule(moduleId: string) {
-  const enabled = await store.listEnabled(DEMO_COMPANY);
-  if (!enabled.includes(moduleId)) notFound();
+  if (!(await isModuleEnabled(moduleId))) notFound();
 }
